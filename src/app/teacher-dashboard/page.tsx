@@ -143,6 +143,28 @@ export default function TeacherDashboard() {
     }
   };
 
+  // 시드 데이터 추가 (숫자로 시작하는 15개 PDF)
+  const handleSeedDatabase = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/materials/seed', { method: 'POST' });
+      if (response.ok) {
+        const result = await response.json();
+        await loadMaterials();
+        await checkMigrationStatus();
+        alert(`Seed completed! Created: ${result.results.created}, Skipped: ${result.results.skipped}`);
+      } else {
+        const error = await response.json();
+        alert(`Seed failed: ${error.error}`);
+      }
+    } catch (error) {
+      console.error('Seed error:', error);
+      alert('Seed failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // 로그아웃 처리
   const handleLogout = async () => {
     try {
@@ -398,6 +420,15 @@ export default function TeacherDashboard() {
 
             {/* Actions */}
             <div className="flex items-center space-x-3">
+              <button
+                onClick={handleSeedDatabase}
+                className="flex items-center space-x-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                disabled={loading}
+              >
+                <Database className="h-4 w-4" />
+                <span>Seed Sample PDFs</span>
+              </button>
+              
               <button
                 onClick={() => {
                   setEditingMaterial(null);

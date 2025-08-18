@@ -65,6 +65,24 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // PDF uploads subdirectory
+      {
+        source: '/pdfs/uploads/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400',
+          },
+          {
+            key: 'Access-Control-Allow-Origin',
+            value: '*',
+          },
+          {
+            key: 'Access-Control-Allow-Methods',
+            value: 'GET, HEAD, OPTIONS',
+          },
+        ],
+      },
       // PDF.js viewer resources and static assets
       {
         source: '/_next/static/(.*)',

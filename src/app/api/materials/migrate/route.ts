@@ -39,7 +39,11 @@ export async function POST(request: NextRequest) {
     }
 
     const files = fs.readdirSync(pdfDir);
-    const pdfFiles = files.filter(file => file.endsWith('.pdf'));
+    const pdfFiles = files.filter(file => 
+      file.endsWith('.pdf') && 
+      !file.startsWith('.') && 
+      file !== 'uploads' // uploads 디렉토리 제외
+    );
     
     const results = {
       processed: 0,
@@ -57,9 +61,9 @@ export async function POST(request: NextRequest) {
         const stats = fs.statSync(filePath);
         const publicPath = `/pdfs/${file}`;
         
-        // Check if already exists
-        const existingMaterials = await db.searchMaterials('', { file_path: publicPath });
-        if (existingMaterials.length > 0) {
+        // Check if already exists by file_path
+        const existingMaterial = await db.getMaterialByPath(publicPath);
+        if (existingMaterial) {
           results.skipped++;
           results.details.push(`Skipped: ${file} (already exists)`);
           continue;

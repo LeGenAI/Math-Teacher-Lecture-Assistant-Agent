@@ -245,6 +245,16 @@ class DatabaseManager {
     return material ? this.parseMaterial(material) : null;
   }
 
+  async getMaterialByPath(filePath: string): Promise<LectureMaterial | null> {
+    await this.ensureInitialized();
+    const material = await this.get(
+      `SELECT * FROM lecture_materials WHERE file_path = ? AND is_active = true`,
+      [filePath]
+    );
+    
+    return material ? this.parseMaterial(material) : null;
+  }
+
   async updateMaterial(id: number, updates: Partial<LectureMaterial>): Promise<boolean> {
     await this.ensureInitialized();
     const updateFields: string[] = [];
