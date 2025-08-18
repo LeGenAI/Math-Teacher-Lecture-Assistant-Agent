@@ -217,14 +217,18 @@ export default function TeacherDashboard() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  // 날짜 포맷팅
+  // 날짜 포맷팅 (한국시간 기준, 영어 표시)
   const formatDate = (dateString: string): string => {
-    return new Date(dateString).toLocaleDateString('ko-KR', {
+    const date = new Date(dateString);
+    // 한국시간으로 변환 (UTC+9)
+    const kstDate = new Date(date.getTime() + (9 * 60 * 60 * 1000));
+    return kstDate.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'Asia/Seoul'
     });
   };
 
