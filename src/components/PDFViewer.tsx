@@ -75,27 +75,16 @@ export default function PDFViewer({
     return () => window.removeEventListener('message', handleMessage);
   }, [page, zoom, onPageChange, onZoomChange]);
 
-  // PDF 뷰어 내부 상태를 직접 가져와 상위에 반영
+  // PDF 뷰어 내부 상태를 메시지로 통신 (Cross-origin 안전)
   const getCurrentViewerState = useCallback(async (iframe: HTMLIFrameElement | null) => {
     if (!iframe || !iframe.contentWindow) return;
     try {
-      const pdfViewerApp = iframe.contentWindow.PDFViewerApplication;
-      if (pdfViewerApp && pdfViewerApp.pdfViewer) {
-        const currentPage = pdfViewerApp.pdfViewer.currentPageNumber;
-        const currentScale = (pdfViewerApp.pdfViewer as { currentScale?: number }).currentScale || 1.0; // 예: 1.0, 1.25 등
-        const currentZoom = Math.round(currentScale * 72);
-
-        if (onPageChange && currentPage !== page) {
-          onPageChange(currentPage);
-        }
-        if (onZoomChange && currentZoom !== zoom) {
-          onZoomChange(currentZoom);
-        }
-      }
+      // Cross-origin 안전한 postMessage 통신 사용
+      iframe.contentWindow.postMessage({ type: 'requestState' }, '*');
     } catch (err) {
-      console.error('PDF 상태 가져오기 실패:', err);
+      console.error('PDF 상태 요청 실패:', err);
     }
-  }, [onPageChange, onZoomChange, page, zoom]);
+  }, []);
 
   // iframe 로드 후, PDFViewerApplication 초기화 메시지 전송
   const initializeViewer = (iframe: HTMLIFrameElement) => {
