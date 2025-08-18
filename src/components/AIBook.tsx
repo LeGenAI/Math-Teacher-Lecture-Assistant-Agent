@@ -6,6 +6,14 @@ import PDFViewer from './PDFViewer';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+interface OverlayItem {
+  id: string;
+  x: number;
+  y: number;
+  type: string;
+  context: string;
+}
+
 interface AIBookProps {
   pdfUrl: string;
   currentPage: number;
@@ -13,15 +21,8 @@ interface AIBookProps {
   totalPages: number;
   zoom: number;
   onZoomChange: (newZoom: number) => void;
-  forceRefresh: number;
   overlayData: {
-    [key: number]: Array<{
-      id: string;
-      x: number;
-      y: number;
-      type: string;
-      context: string;
-    }>;
+    [key: number]: OverlayItem[];
   };
 }
 
@@ -34,7 +35,7 @@ export default function AIBook({
   onZoomChange,
   overlayData,
 }: AIBookProps) {
-  // 페이지 이동
+  // 페이지 이동 핸들러 (중복 제거를 위해 직접 onPageChange 사용)
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {
       onPageChange(newPage);

@@ -1,10 +1,17 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { callGPTAPI } from '@/utils/api';
 import { openProblemInPopup } from '@/utils/problemPopup';
 import { Send, Loader2, BookOpen, Copy } from 'lucide-react';
+import { 
+  generateMultipleChoicePrompt, 
+  generateShortAnswerPrompt, 
+  generateEssayPrompt,
+  generateSimilarQuestionPrompt,
+  type PromptConfig 
+} from '@/utils/promptTemplates';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -12,13 +19,31 @@ interface Message {
   correctAnswer?: string;
 }
 
+type QuestionType = 'multiple-choice' | 'short-answer' | 'essay';
+
+// 상수 분리
+const DIFFICULTY_MAP = {
+  '하': 'Easy' as const,
+  '중': 'Medium' as const,
+  '상': 'Hard' as const
+};
+
+const QUESTION_TYPE_MAP = {
+  '객관식': 'multiple-choice' as const,
+  '단답형': 'short-answer' as const,
+  '서술형': 'essay' as const
+};
+
+const SYMBOL_TO_LETTER = {
+  '①': 'A', '②': 'B', '③': 'C', '④': 'D'
+} as const;
+
 export default function InteractionPanel() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [difficulty, setDifficulty] = useState('중');
   const [questionType, setQuestionType] = useState('객관식');
-  const [isSimilarQuestion, setIsSimilarQuestion] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [lastMessage, setLastMessage] = useState<Message | null>(null);
 
@@ -30,7 +55,7 @@ export default function InteractionPanel() {
     scrollToBottom();
   }, [messages]);
 
-  const extractProblem = (content: string): { problem: string, type: 'multiple-choice' | 'short-answer' | 'essay' } => {
+  const extractProblem = useCallback((content: string): { problem: string, type: QuestionType } => {
     const similarProblemMatch = content.match(/\[Similar Problem\]([\s\S]*?)(?=\[Answer\]|$)/);
     let problem = '';
     
@@ -48,20 +73,17 @@ export default function InteractionPanel() {
                              problem.toLowerCase().includes('describe') || 
                              problem.toLowerCase().includes('discuss');
 
-    const type = hasMultipleChoice ? 'multiple-choice' : 
-                hasExplainKeyword ? 'essay' : 'short-answer';
+    const type: QuestionType = hasMultipleChoice ? 'multiple-choice' : 
+                              hasExplainKeyword ? 'essay' : 'short-answer';
 
     return { problem, type };
-  };
+  }, []);
 
-  const getDifficultyInEnglish = (difficulty: string) => {
-    const difficultyMap: { [key: string]: string } = {
-      '하': 'Easy',
-      '중': 'Medium',
-      '상': 'Hard'
-    };
-    return difficultyMap[difficulty] || difficulty;
-  };
+  // 메모이제이션된 난이도 변환
+  const difficultyInEnglish = useMemo(() => 
+    DIFFICULTY_MAP[difficulty as keyof typeof DIFFICULTY_MAP] || difficulty, 
+    [difficulty]
+  );
 
   const generateSimilarQuestion = async () => {
     if (!lastMessage || isLoading) return;
@@ -71,8 +93,7 @@ export default function InteractionPanel() {
     let responseComplete = false;
     let extractedAnswer = '';
 
-    const prompt = `Generate a similar math problem with the same difficulty level and type as this one:
-${lastMessage.content}`;
+    const prompt = generateSimilarQuestionPrompt(lastMessage.content);
 
     try {
       const { stream } = await callGPTAPI(prompt);
@@ -96,10 +117,7 @@ ${lastMessage.content}`;
           if (multipleChoiceMatch) {
             extractedAnswer = multipleChoiceMatch[1];
             // Convert Korean numbers to letters if needed
-            const symbolToLetter: { [key: string]: string } = {
-              '①': 'A', '②': 'B', '③': 'C', '④': 'D'
-            };
-            extractedAnswer = symbolToLetter[extractedAnswer] || extractedAnswer;
+            extractedAnswer = SYMBOL_TO_LETTER[extractedAnswer as keyof typeof SYMBOL_TO_LETTER] || extractedAnswer;
           } else {
             extractedAnswer = answerText.replace(/Correct Answer:\s*/i, '').trim();
           }
@@ -160,65 +178,24 @@ ${lastMessage.content}`;
     setInput('');
     setIsLoading(true);
 
-    // Map Korean question types to English
-    const questionTypeMap: { [key: string]: string } = {
-      '객관식': 'multiple-choice',
-      '단답형': 'short-answer',
-      '서술형': 'essay'
-    };
-    const questionTypeEng = questionTypeMap[questionType];
+    // 한국어 질문 유형을 영어로 매핑
+    const questionTypeEng = QUESTION_TYPE_MAP[questionType as keyof typeof QUESTION_TYPE_MAP];
 
+    // Create prompt configuration
+    const promptConfig: PromptConfig = {
+      difficulty: difficultyInEnglish as 'Easy' | 'Medium' | 'Hard',
+      questionType: questionTypeEng,
+      topic: input.length > 50 ? input.substring(0, 50) + '...' : input
+    };
+
+    // Generate optimized prompt using new templates
     let prompt = '';
     if (questionTypeEng === 'multiple-choice') {
-      prompt = `Generate a multiple-choice math problem similar to this: "${input}"
-Format the response exactly as follows:
-[Similar Problem]
-Difficulty: ${getDifficultyInEnglish(difficulty)}
-<Write a clear question>
-① <option1>
-② <option2>
-③ <option3>
-④ <option4>
-
-[Answer]
-Correct Answer: <Write the correct option number and value, e.g., "② 750">
-
-[Solution Process]
-<Explain the solution step by step>
-
-[Teaching Tips]
-<Write teaching tips>`;
+      prompt = generateMultipleChoicePrompt(input, promptConfig);
     } else if (questionTypeEng === 'short-answer') {
-      prompt = `Generate a short-answer math problem similar to this: "${input}"
-The problem should require only a single numeric answer.
-Format the response exactly as follows:
-[Similar Problem]
-Difficulty: ${getDifficultyInEnglish(difficulty)}
-<Write a clear question that requires a numeric answer>
-
-[Answer]
-<Write only the numeric answer, e.g., "120">
-
-[Solution Process]
-<Explain the solution step by step>
-
-[Teaching Tips]
-<Write teaching tips>`;
+      prompt = generateShortAnswerPrompt(input, promptConfig);
     } else {
-      prompt = `Generate an essay-type math problem similar to this: "${input}"
-Format the response exactly as follows:
-[Similar Problem]
-Difficulty: ${getDifficultyInEnglish(difficulty)}
-<Write a question that requires explanation>
-
-[Answer]
-<Write a model answer>
-
-[Solution Process]
-<Explain the solution approach>
-
-[Teaching Tips]
-<Write teaching tips>`;
+      prompt = generateEssayPrompt(input, promptConfig);
     }
 
     try {

@@ -1,11 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import InteractionPanel from '@/components/InteractionPanel';
 import AIBook from '@/components/AIBook';
 import { BookOpen, MessageCircle } from 'lucide-react';
+
+// 상수 분리
+const DEFAULT_PDF_URL = '/pdfs/multiplication.pdf';
+const DEFAULT_ZOOM = 72;
+const TOTAL_PAGES = 10;
 
 export default function Classroom() {
   const router = useRouter();
@@ -13,11 +18,8 @@ export default function Classroom() {
 
   const [showChat, setShowChat] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pdfUrl, setPdfUrl] = useState('/pdfs/multiplication.pdf');
-  const [zoom, setZoom] = useState(72);
-
-  // 예시로 totalPages를 10으로 설정
-  const totalPages = 10;
+  const [pdfUrl, setPdfUrl] = useState(DEFAULT_PDF_URL);
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
 
   // URL 파라미터에서 pdf 경로 불러오기
   useEffect(() => {
@@ -27,15 +29,35 @@ export default function Classroom() {
     }
   }, [searchParams]);
 
-  // 페이지 변경 시 상태만 업데이트(스크롤 로직 제거)
+  // 메모이제이션된 overlayData
+  const overlayData = useMemo(() => ({
+    1: [
+      {
+        id: 'mult-1',
+        x: 100,
+        y: 200,
+        type: 'problem',
+        context: 'Basic Multiplication Concept',
+      },
+      {
+        id: 'mult-2',
+        x: 300,
+        y: 400,
+        type: 'concept',
+        context: 'Commutative Property of Multiplication',
+      },
+    ],
+  }), []);
+
+  // 페이지 변경 핸들러 최적화
   const handlePageChange = (newPage: number) => {
-    if (newPage >= 1 && newPage <= totalPages) {
+    if (newPage >= 1 && newPage <= TOTAL_PAGES) {
       setCurrentPage(newPage);
     }
   };
 
+  // 줌 변경 핸들러 최적화 (50% ~ 200%)
   const handleZoomChange = (newZoom: number) => {
-    // 줌 범위 제한 (50% ~ 200%)
     const limitedZoom = Math.min(Math.max(newZoom, 36), 144);
     setZoom(limitedZoom);
   };
@@ -77,27 +99,10 @@ export default function Classroom() {
               pdfUrl={pdfUrl}
               currentPage={currentPage}
               onPageChange={handlePageChange}
-              totalPages={totalPages}
+              totalPages={TOTAL_PAGES}
               zoom={zoom}
               onZoomChange={handleZoomChange}
-              overlayData={{
-                1: [
-                  {
-                    id: 'mult-1',
-                    x: 100,
-                    y: 200,
-                    type: 'problem',
-                    context: 'Basic Multiplication Concept',
-                  },
-                  {
-                    id: 'mult-2',
-                    x: 300,
-                    y: 400,
-                    type: 'concept',
-                    context: 'Commutative Property of Multiplication',
-                  },
-                ],
-              }}
+              overlayData={overlayData}
             />
           </div>
 
