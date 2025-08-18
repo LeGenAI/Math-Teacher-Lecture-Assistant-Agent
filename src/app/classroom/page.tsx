@@ -113,7 +113,7 @@ function ClassroomContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 md:overflow-hidden">
       {/* 상단 네비게이션 */}
       <nav className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -142,9 +142,9 @@ function ClassroomContent() {
 
       {/* 메인 레이아웃 */}
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-2 sm:py-6">
-        <div className="flex flex-col gap-2 sm:gap-6 h-[calc(100vh-6rem)] sm:h-[calc(100vh-8rem)]">
+        <div className="flex flex-col gap-2 sm:gap-6 md:h-[calc(100vh-8rem)]">
           
-          {/* 모바일: 세로 스택 레이아웃, 데스크톱: 가로 분할 레이아웃 */}
+          {/* 데스크톱: 가로 분할 레이아웃 */}
           <div className="hidden md:flex flex-row gap-6 h-full">
             {/* PDF 영역 */}
             <div className={`${showChat ? 'w-1/2' : 'w-full'} bg-white rounded-lg shadow-sm border overflow-hidden h-full`}>
@@ -185,9 +185,9 @@ function ClassroomContent() {
           </div>
 
           {/* 모바일 레이아웃 */}
-          <div className="md:hidden flex flex-col h-full gap-2">
+          <div className="md:hidden flex flex-col gap-3 pb-4">
             {/* PDF 영역 */}
-            <div className={`${showChat ? 'h-1/2' : 'h-full'} bg-white rounded-lg shadow-sm border overflow-hidden transition-all duration-300`}>
+            <div className={`${showChat ? 'h-[70vh]' : 'h-[calc(100vh-8rem)]'} bg-white rounded-lg shadow-sm border overflow-hidden transition-all duration-300`}>
               <AIBook
                 pdfUrl={pdfUrl}
                 currentPage={currentPage}
@@ -208,7 +208,7 @@ function ClassroomContent() {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: 200, opacity: 0 }}
                   transition={{ duration: 0.3 }}
-                  className="h-1/2 bg-white rounded-lg shadow-sm border overflow-hidden flex flex-col"
+                  className="h-[70vh] bg-white rounded-lg shadow-sm border overflow-hidden flex flex-col mb-4"
                 >
                   <div className="p-3 border-b bg-gradient-to-r from-blue-50 to-blue-100 flex items-center justify-between">
                     <h2 className="text-base font-semibold text-gray-900 flex items-center">
