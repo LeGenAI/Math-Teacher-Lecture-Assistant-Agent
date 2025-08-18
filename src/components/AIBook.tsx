@@ -1,6 +1,5 @@
 'use client';
 
-// React hooks removed as not used
 import { motion } from 'framer-motion';
 import PDFViewer from './PDFViewer';
 import { Button } from '@/components/ui/button';
@@ -33,9 +32,9 @@ export default function AIBook({
   totalPages,
   zoom,
   onZoomChange,
-  overlayData: _overlayData,
+  overlayData,
 }: AIBookProps) {
-  console.log('Overlay data received:', _overlayData);
+  console.log('Overlay data received:', overlayData);
   // 페이지 이동 핸들러 (중복 제거를 위해 직접 onPageChange 사용)
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {

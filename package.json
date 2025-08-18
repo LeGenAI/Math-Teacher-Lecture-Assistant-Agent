@@ -10,8 +10,7 @@
     "railway:dev": "railway run npm run dev",
     "railway:build": "railway run npm run build",
     "railway:start": "railway run npm start",
-    "type-check": "tsc --noEmit",
-    "postbuild": "next-sitemap --config next-sitemap.config.js"
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.1.6",

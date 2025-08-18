@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
   // External packages for server components
   serverExternalPackages: ['sqlite3'],
   
-  // Build optimization - temporarily disable for deployment
+  // Build optimization - disable for Railway deployment
   eslint: {
     ignoreDuringBuilds: true,
   },
