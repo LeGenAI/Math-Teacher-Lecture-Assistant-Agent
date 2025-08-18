@@ -15,12 +15,9 @@ import {
   Eye,
   ChevronRight,
   Plus,
-  Settings,
   Edit,
   Database,
   Upload,
-  Filter,
-  Tag,
   Clock,
   BookOpenCheck
 } from 'lucide-react';

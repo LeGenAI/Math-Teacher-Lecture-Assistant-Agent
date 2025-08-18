@@ -57,6 +57,10 @@ ENV/
 /public/pdfs/*
 !/public/pdfs/.gitkeep
 
+# Railway
+.railway/
+railway.toml
+
 # IDE
 .vscode/
 .idea/
