@@ -141,44 +141,94 @@ function ClassroomContent() {
       </nav>
 
       {/* 메인 레이아웃 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex flex-col md:flex-row gap-6 h-[calc(100vh-8rem)]">
-          {/* 왼쪽 PDF 영역 */}
-          <div className={`${showChat ? 'md:w-1/2' : 'w-full'} bg-white rounded-lg shadow-sm border overflow-hidden h-full`}>
-            <AIBook
-              pdfUrl={pdfUrl}
-              currentPage={currentPage}
-              onPageChange={handlePageChange}
-              totalPages={TOTAL_PAGES}
-              zoom={zoom}
-              onZoomChange={handleZoomChange}
-              overlayData={overlayData}
-            />
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-2 sm:py-6">
+        <div className="flex flex-col gap-2 sm:gap-6 h-[calc(100vh-6rem)] sm:h-[calc(100vh-8rem)]">
+          
+          {/* 모바일: 세로 스택 레이아웃, 데스크톱: 가로 분할 레이아웃 */}
+          <div className="hidden md:flex flex-row gap-6 h-full">
+            {/* PDF 영역 */}
+            <div className={`${showChat ? 'w-1/2' : 'w-full'} bg-white rounded-lg shadow-sm border overflow-hidden h-full`}>
+              <AIBook
+                pdfUrl={pdfUrl}
+                currentPage={currentPage}
+                onPageChange={handlePageChange}
+                totalPages={TOTAL_PAGES}
+                zoom={zoom}
+                onZoomChange={handleZoomChange}
+                overlayData={overlayData}
+              />
+            </div>
+
+            {/* 채팅 영역 */}
+            <AnimatePresence>
+              {showChat && (
+                <motion.div
+                  key="chat-panel-desktop"
+                  initial={{ x: 200, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: 200, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="w-1/2 bg-white rounded-lg shadow-sm border h-full overflow-hidden flex flex-col"
+                >
+                  <div className="p-4 border-b bg-gradient-to-r from-blue-50 to-blue-100">
+                    <h2 className="text-lg font-semibold text-gray-900 flex items-center">
+                      <MessageCircle className="h-5 w-5 mr-2 text-blue-600" />
+                      AI Chat Assistant
+                    </h2>
+                  </div>
+                  <div className="flex-1 overflow-auto">
+                    <InteractionPanel />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          {/* 오른쪽 채팅 영역 */}
-          <AnimatePresence>
-            {showChat && (
-              <motion.div
-                key="chat-panel"
-                initial={{ x: 200, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: 200, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="md:w-1/2 bg-white rounded-lg shadow-sm border h-full overflow-hidden flex flex-col"
-              >
-                <div className="p-4 border-b bg-gradient-to-r from-blue-50 to-blue-100">
-                  <h2 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <MessageCircle className="h-5 w-5 mr-2 text-blue-600" />
-                    AI Chat Assistant
-                  </h2>
-                </div>
-                <div className="flex-1 overflow-auto">
-                  <InteractionPanel />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* 모바일 레이아웃 */}
+          <div className="md:hidden flex flex-col h-full gap-2">
+            {/* PDF 영역 */}
+            <div className={`${showChat ? 'h-1/2' : 'h-full'} bg-white rounded-lg shadow-sm border overflow-hidden transition-all duration-300`}>
+              <AIBook
+                pdfUrl={pdfUrl}
+                currentPage={currentPage}
+                onPageChange={handlePageChange}
+                totalPages={TOTAL_PAGES}
+                zoom={zoom}
+                onZoomChange={handleZoomChange}
+                overlayData={overlayData}
+              />
+            </div>
+
+            {/* 모바일 채팅 영역 */}
+            <AnimatePresence>
+              {showChat && (
+                <motion.div
+                  key="chat-panel-mobile"
+                  initial={{ y: 200, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 200, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="h-1/2 bg-white rounded-lg shadow-sm border overflow-hidden flex flex-col"
+                >
+                  <div className="p-3 border-b bg-gradient-to-r from-blue-50 to-blue-100 flex items-center justify-between">
+                    <h2 className="text-base font-semibold text-gray-900 flex items-center">
+                      <MessageCircle className="h-4 w-4 mr-2 text-blue-600" />
+                      AI Chat
+                    </h2>
+                    <button
+                      onClick={() => setShowChat(false)}
+                      className="p-1 rounded-md hover:bg-blue-200 transition-colors"
+                    >
+                      <span className="text-xs text-gray-500">✕</span>
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-auto">
+                    <InteractionPanel />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </div>

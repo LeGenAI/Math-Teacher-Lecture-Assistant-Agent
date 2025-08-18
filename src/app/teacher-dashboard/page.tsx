@@ -379,10 +379,10 @@ export default function TeacherDashboard() {
         )}
 
         {/* Search and Controls */}
-        <div className="bg-white rounded-xl shadow-sm p-6 mb-6 border">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0 gap-4">
+        <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6 border">
+          <div className="space-y-4">
             {/* Search */}
-            <div className="relative flex-1 max-w-md">
+            <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="text"
@@ -394,11 +394,11 @@ export default function TeacherDashboard() {
             </div>
 
             {/* Filters */}
-            <div className="flex items-center space-x-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
               >
                 <option value="">All Subjects</option>
                 <option value="Mathematics">Mathematics</option>
@@ -409,7 +409,7 @@ export default function TeacherDashboard() {
               <select
                 value={selectedGrade}
                 onChange={(e) => setSelectedGrade(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
               >
                 <option value="">All Grades</option>
                 <option value="Elementary">Elementary</option>
@@ -419,14 +419,15 @@ export default function TeacherDashboard() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center space-x-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={handleSeedDatabase}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                className="flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors text-sm"
                 disabled={loading}
               >
                 <Database className="h-4 w-4" />
-                <span>Seed Sample PDFs</span>
+                <span className="hidden sm:inline">Seed Sample PDFs</span>
+                <span className="sm:hidden">Seed PDFs</span>
               </button>
               
               <button
@@ -434,18 +435,19 @@ export default function TeacherDashboard() {
                   setEditingMaterial(null);
                   setShowManagementModal(true);
                 }}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                className="flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm"
               >
                 <Plus className="h-4 w-4" />
-                <span>Add Material</span>
+                <span className="hidden sm:inline">Add Material</span>
+                <span className="sm:hidden">Add</span>
               </button>
               
               <button
                 onClick={loadMaterials}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+                className="flex items-center justify-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm"
               >
                 <RefreshCw className="h-4 w-4" />
-                <span>Refresh</span>
+                <span className="hidden sm:inline">Refresh</span>
               </button>
             </div>
           </div>
@@ -475,11 +477,11 @@ export default function TeacherDashboard() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {filteredMaterials.map((material) => (
                   <div
                     key={material.id}
-                    className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col h-full"
+                    className="border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col h-full"
                   >
                     <div className="flex items-start justify-between mb-3">
                       <FileText className="h-8 w-8 text-red-500 flex-shrink-0" />
@@ -579,10 +581,11 @@ export default function TeacherDashboard() {
                         e.stopPropagation();
                         startLecture(material);
                       }}
-                      className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2 transition-colors group-hover:bg-blue-700"
+                      className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 sm:px-4 rounded-lg flex items-center justify-center space-x-2 transition-colors group-hover:bg-blue-700 text-sm sm:text-base"
                     >
                       <Play className="h-4 w-4" />
-                      <span>Start Lecture</span>
+                      <span className="hidden sm:inline">Start Lecture</span>
+                      <span className="sm:hidden">Start</span>
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>

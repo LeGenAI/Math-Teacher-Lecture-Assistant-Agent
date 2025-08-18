@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     // Validate file path security
     const uniqueFilename = generateUniqueFilename(file.name);
     const filePath = path.join(UPLOAD_DIR, uniqueFilename);
-    const publicPath = `/pdfs/uploads/${uniqueFilename}`;
+    const publicPath = `/api/files/uploads/${uniqueFilename}`;
 
     if (!SecurityValidator.validateFilePath(filePath, UPLOAD_DIR)) {
       return NextResponse.json({ error: 'Invalid file path' }, { status: 400 });
