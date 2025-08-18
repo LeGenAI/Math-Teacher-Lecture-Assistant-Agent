@@ -54,8 +54,13 @@ ENV/
 *.sqlite3
 
 # uploaded files (optional - comment out if you want to track uploaded files)
-/public/pdfs/*
-!/public/pdfs/.gitkeep
+# Temporarily include sample PDF files for demo
+# /public/pdfs/*
+# !/public/pdfs/.gitkeep
+
+# Exclude only user-uploaded files (future uploads)
+/public/pdfs/uploads/*
+!/public/pdfs/uploads/.gitkeep
 
 # Railway
 .railway/

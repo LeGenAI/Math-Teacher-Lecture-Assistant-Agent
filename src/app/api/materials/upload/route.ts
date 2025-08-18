@@ -7,7 +7,7 @@ import fs from 'fs';
 import { writeFile } from 'fs/promises';
 
 const JWT_SECRET = process.env.TEACHER_AUTH_SECRET || 'mathpedia-teacher-secret-2025';
-const UPLOAD_DIR = path.join(process.cwd(), 'public', 'pdfs');
+const UPLOAD_DIR = path.join(process.cwd(), 'public', 'pdfs', 'uploads');
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = ['application/pdf'];
 
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     // Validate file path security
     const uniqueFilename = generateUniqueFilename(file.name);
     const filePath = path.join(UPLOAD_DIR, uniqueFilename);
-    const publicPath = `/pdfs/${uniqueFilename}`;
+    const publicPath = `/pdfs/uploads/${uniqueFilename}`;
 
     if (!SecurityValidator.validateFilePath(filePath, UPLOAD_DIR)) {
       return NextResponse.json({ error: 'Invalid file path' }, { status: 400 });
