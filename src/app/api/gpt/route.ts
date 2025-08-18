@@ -10,7 +10,7 @@ const client = new OpenAI({
 
 // Model configuration constants - Updated to latest available models
 const MODEL_CONFIG = {
-  MODEL: 'gpt-4o', // Latest GPT-4o omni model (most current as of 2025)
+  MODEL: 'gpt-4.1-2025-04-14', // Latest GPT-4o omni model (most current as of 2025)
   TEMPERATURE: 0.7,           // Balanced creativity for education
   MAX_TOKENS: 2000,          // Adequate for structured responses
   TOP_P: 0.9,                // Focused but diverse responses

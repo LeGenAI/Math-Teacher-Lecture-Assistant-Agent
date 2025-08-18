@@ -10,7 +10,7 @@ const openai = new OpenAI({
 
 // Optimized model configuration for answer evaluation
 const ANSWER_CHECK_CONFIG = {
-  MODEL: 'gpt-4o-mini-2024-07-18', // Cost-effective GPT-4o mini for accuracy
+  MODEL: 'gpt-4.1-2025-04-14', // Cost-effective GPT-4o mini for accuracy
   TEMPERATURE: 0.1,                // Low temperature for consistent evaluation
   MAX_TOKENS: 500,                 // Sufficient for structured feedback
   TOP_P: 0.95,                     // High precision for answer checking

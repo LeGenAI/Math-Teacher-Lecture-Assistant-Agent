@@ -70,7 +70,7 @@ export const generatePopupHTML = (data: PopupTemplateData): string => {
   <body class="p-6">
     <div class="problem-card max-w-3xl w-full mx-auto p-8">
       <div class="space-y-6">
-        <div class="problem-text">${mainQuestion}</div>
+        <div class="problem-text">${mainQuestion.replace(/^\*\*Problem\*\*:\s*/, '').replace(/^Problem:\s*/, '')}</div>
         ${type === 'multiple-choice' ? `
           <div class="space-y-4" id="options-container">
             ${optionsHTML}
@@ -292,7 +292,7 @@ const getPopupScript = (
   window.isCheckingAnswer = false;
   window.selectedOption = null;
   window.correctAnswer = '${correctAnswer}';
-  window.mainQuestion = '${mainQuestion.replace(/'/g, "\\'")}';
+  window.mainQuestion = '${mainQuestion.replace(/\*\*Problem\*\*:\s*/, '').replace(/Problem:\s*/, '').replace(/'/g, "\\'")}';
   window.options = ${JSON.stringify(options)};
 
   async function handleShortAnswer(event) {

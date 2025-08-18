@@ -13,6 +13,9 @@ import {
   type PromptConfig 
 } from '@/utils/promptTemplates';
 
+// Import enhanced markdown renderer
+import EnhancedMarkdownRenderer from './EnhancedMarkdownRenderer';
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
@@ -93,7 +96,35 @@ export default function InteractionPanel() {
     let responseComplete = false;
     let extractedAnswer = '';
 
-    const prompt = generateSimilarQuestionPrompt(lastMessage.content);
+    // Create enhanced context with chat memory
+    const recentContext = messages
+      .slice(-3) // Get last 3 messages for context
+      .map(msg => `[${msg.role}]: ${msg.content}`)
+      .join('\n\n');
+
+    // Create enhanced context-aware prompt
+    const contextualPrompt = `${generateSimilarQuestionPrompt(lastMessage.content)}
+
+**Chat Context for Better Understanding**:
+${recentContext}
+
+**Additional Context Instructions**:
+- Consider the conversation flow and user's learning progression
+- Maintain consistency with previously discussed mathematical concepts
+- Adapt difficulty based on user's demonstrated understanding level
+- Ensure the similar problem builds upon or reinforces recent learning
+- Current difficulty setting: ${difficultyInEnglish}
+- Current question type preference: ${QUESTION_TYPE_MAP[questionType as keyof typeof QUESTION_TYPE_MAP]}
+
+**Enhanced Generation Guidelines**:
+1. **Contextual Relevance**: Use insights from recent conversation
+2. **Progressive Learning**: Slightly adjust complexity based on user interaction patterns
+3. **Concept Reinforcement**: Strengthen understanding of concepts mentioned in recent messages
+4. **Variety**: Introduce slight variations while maintaining core learning objectives
+
+Generate the similar problem following the standard format, incorporating this conversational context for maximum educational benefit.`;
+
+    const prompt = contextualPrompt;
 
     try {
       const { stream } = await callGPTAPI(prompt);
@@ -242,7 +273,14 @@ export default function InteractionPanel() {
                   : 'bg-white border-2 border-gray-100 text-gray-900'
               }`}
             >
-              <div className="whitespace-pre-wrap text-[15px] font-medium leading-relaxed">{message.content}</div>
+              {message.role === 'user' ? (
+                <div className="whitespace-pre-wrap text-[15px] font-medium leading-relaxed">{message.content}</div>
+              ) : (
+                <EnhancedMarkdownRenderer 
+                  content={message.content}
+                  className="text-[15px] font-medium leading-relaxed"
+                />
+              )}
               {message.role === 'assistant' && (
                 <div className="flex gap-2 mt-4">
                   <Button

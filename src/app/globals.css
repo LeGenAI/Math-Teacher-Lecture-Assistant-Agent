@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ensure consistent box-sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Prevent layout shift from font loading */
+.font-sogang {
+  font-display: swap;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -17,7 +27,7 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'SOGANG', sans-serif;
+  font-family: 'SOGANG', 'Apple SD Gothic Neo', 'Helvetica Neue', Arial, sans-serif;
 }
 
 @font-face {
@@ -25,4 +35,5 @@ body {
   src: url('/fonts/SOGANG_UNIVERSITY_for_windows.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
+  font-display: fallback;
 }

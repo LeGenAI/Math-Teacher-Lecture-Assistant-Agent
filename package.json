@@ -10,15 +10,21 @@
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.1.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.0.0",
+    "@types/sqlite3": "^3.1.11",
     "framer-motion": "^11.15.0",
+    "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.469.0",
+    "multer": "^2.0.2",
     "next": "^15.4.6",
     "openai": "^4.77.3",
     "pdf-dist": "^1.0.0",
     "pdfjs-dist": "^5.4.54",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-pdf": "^9.2.1"
+    "react-pdf": "^9.2.1",
+    "sqlite3": "^5.1.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

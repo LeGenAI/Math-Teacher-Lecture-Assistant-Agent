@@ -13,7 +13,7 @@ export default {
         foreground: "var(--foreground)",
       },
       fontFamily: {
-        'sogang': ['SOGANG', 'sans-serif'],
+        'sogang': ['SOGANG', 'Apple SD Gothic Neo', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
     },
   },

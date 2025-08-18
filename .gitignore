@@ -47,6 +47,16 @@ env/
 venv/
 ENV/
 
+# database files
+/data/
+*.db
+*.sqlite
+*.sqlite3
+
+# uploaded files (optional - comment out if you want to track uploaded files)
+/public/pdfs/*
+!/public/pdfs/.gitkeep
+
 # IDE
 .vscode/
 .idea/

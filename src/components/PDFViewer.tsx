@@ -1,12 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 
 declare global {
   interface Window {
-    PDFViewerApplication?: any;
+    PDFViewerApplication?: {
+      eventBus: {
+        on: (event: string, callback: () => void) => void;
+        off: (event: string, callback: () => void) => void;
+      };
+      pdfViewer: {
+        currentPageNumber: number;
+        pagesCount: number;
+      };
+    };
   }
 }
 
@@ -67,13 +76,13 @@ export default function PDFViewer({
   }, [page, zoom, onPageChange, onZoomChange]);
 
   // PDF 뷰어 내부 상태를 직접 가져와 상위에 반영
-  const getCurrentViewerState = async (iframe: HTMLIFrameElement | null) => {
+  const getCurrentViewerState = useCallback(async (iframe: HTMLIFrameElement | null) => {
     if (!iframe || !iframe.contentWindow) return;
     try {
       const pdfViewerApp = iframe.contentWindow.PDFViewerApplication;
       if (pdfViewerApp && pdfViewerApp.pdfViewer) {
         const currentPage = pdfViewerApp.pdfViewer.currentPageNumber;
-        const currentScale = pdfViewerApp.pdfViewer.currentScale; // 예: 1.0, 1.25 등
+        const currentScale = (pdfViewerApp.pdfViewer as { currentScale?: number }).currentScale || 1.0; // 예: 1.0, 1.25 등
         const currentZoom = Math.round(currentScale * 72);
 
         if (onPageChange && currentPage !== page) {
@@ -86,7 +95,7 @@ export default function PDFViewer({
     } catch (err) {
       console.error('PDF 상태 가져오기 실패:', err);
     }
-  };
+  }, [onPageChange, onZoomChange, page, zoom]);
 
   // iframe 로드 후, PDFViewerApplication 초기화 메시지 전송
   const initializeViewer = (iframe: HTMLIFrameElement) => {
@@ -122,7 +131,7 @@ export default function PDFViewer({
 
     document.addEventListener('mousedown', handleGlobalClick);
     return () => document.removeEventListener('mousedown', handleGlobalClick);
-  }, [page, zoom]);
+  }, [page, zoom, getCurrentViewerState]);
 
   return (
     <div className="relative w-full h-full overflow-auto">

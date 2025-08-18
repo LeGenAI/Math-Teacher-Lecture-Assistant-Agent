@@ -26,25 +26,36 @@ export const ANSWER_FORMATS = [
  * 문제에서 질문 텍스트 추출
  */
 export const extractQuestionText = (problem: string): string => {
-  const questionMatch = problem.match(/\[Similar Problem\]([\s\S]*?)(?=\[Answer\]|$)/);
   let questionText = '';
   
-  if (questionMatch) {
-    questionText = questionMatch[1]
+  // Try structured format first
+  const structuredMatch = problem.match(/\[Similar Problem\]([\s\S]*?)(?=\[Answer\]|$)/);
+  
+  if (structuredMatch) {
+    questionText = structuredMatch[1]
       .replace(/Difficulty:.*\n/, '')
       .replace(/\*\*Question:\*\*\s*/, '')
+      .replace(/\*\*Problem:\*\*\s*/, '')
       .trim();
   } else {
-    questionText = problem.split('[Answer]')[0].trim();
+    // Try to extract from simple format
+    const simpleMatch = problem.match(/\*\*Problem\*\*:([\s\S]*?)(?=\[|$)/);
+    if (simpleMatch) {
+      questionText = simpleMatch[1].trim();
+    } else {
+      // Fallback to taking everything before [Answer]
+      questionText = problem.split('[Answer]')[0].trim();
+    }
   }
   
-  // 메타데이터 제거
+  // 메타데이터 및 프리픽스 제거
   return questionText
     .replace(/Difficulty:.*(\r?\n|\r)/g, '')
     .replace(/Multiple Choice.*(\r?\n|\r)/g, '')
     .replace(/Short Answer.*(\r?\n|\r)/g, '')
     .replace(/Essay.*(\r?\n|\r)/g, '')
-    .replace(/Problem:\s*/, '')
+    .replace(/\*\*Problem:\*\*\s*/g, '')
+    .replace(/Problem:\s*/g, '')
     .replace(/^\s*\n/gm, '')
     .trim();
 };
@@ -53,11 +64,13 @@ export const extractQuestionText = (problem: string): string => {
  * 문제에서 정답 추출
  */
 export const extractCorrectAnswer = (problem: string): string => {
-  const answerMatch = problem.match(/\[Answer\]([\s\S]*?)(?=\[Solution Process\]|$)/);
   let correctAnswer = '';
   
-  if (answerMatch && answerMatch[1]) {
-    const answerText = answerMatch[1].trim()
+  // Try to find structured [Answer] section first
+  const structuredAnswerMatch = problem.match(/\[Answer\]([\s\S]*?)(?=\[Solution Process\]|\[Teaching Tips\]|$)/);
+  
+  if (structuredAnswerMatch && structuredAnswerMatch[1]) {
+    const answerText = structuredAnswerMatch[1].trim()
       .replace(/^Correct Answer:\s*/i, '')
       .replace(/^Answer:\s*/i, '')
       .trim();
@@ -81,6 +94,70 @@ export const extractCorrectAnswer = (problem: string): string => {
       if (!correctAnswer) {
         const numericMatch = answerText.match(/\d+/);
         correctAnswer = numericMatch ? numericMatch[0] : answerText;
+      }
+    }
+  }
+  
+  // If no structured answer found, try to infer from problem content
+  if (!correctAnswer) {
+    // Look for the problem text to find the answer within options
+    const questionMatch = problem.match(/\*\*Problem\*\*:([\s\S]*?)(?=\[|$)/);
+    if (questionMatch && questionMatch[1]) {
+      const questionText = questionMatch[1];
+      
+      // For rounding problems, try to determine the correct answer
+      if (questionText.toLowerCase().includes('rounded')) {
+        // Extract the number being rounded
+        const numberMatch = questionText.match(/\b([\d,]+)\b/);
+        const roundToMatch = questionText.match(/nearest (\w+)/);
+        
+        if (numberMatch && roundToMatch) {
+          const number = parseInt(numberMatch[1].replace(/,/g, ''));
+          const roundTo = roundToMatch[1];
+          
+          if (roundTo === 'ten') {
+            const rounded = Math.round(number / 10) * 10;
+            
+            // Find which option matches this
+            const optionMatches = questionText.match(/[①②③④]\s*([\d,]+)/g);
+            if (optionMatches) {
+              for (let i = 0; i < optionMatches.length; i++) {
+                const optionValue = parseInt(optionMatches[i].replace(/[①②③④\s,]/g, ''));
+                if (optionValue === rounded) {
+                  // Return the letter equivalent (A, B, C, D) for popup compatibility
+                  correctAnswer = String.fromCharCode(65 + i); // A, B, C, D
+                  break;
+                }
+              }
+            }
+          } else if (roundTo === 'hundred') {
+            const rounded = Math.round(number / 100) * 100;
+            
+            const optionMatches = questionText.match(/[①②③④]\s*([\d,]+)/g);
+            if (optionMatches) {
+              for (let i = 0; i < optionMatches.length; i++) {
+                const optionValue = parseInt(optionMatches[i].replace(/[①②③④\s,]/g, ''));
+                if (optionValue === rounded) {
+                  correctAnswer = String.fromCharCode(65 + i);
+                  break;
+                }
+              }
+            }
+          } else if (roundTo === 'thousand') {
+            const rounded = Math.round(number / 1000) * 1000;
+            
+            const optionMatches = questionText.match(/[①②③④]\s*([\d,]+)/g);
+            if (optionMatches) {
+              for (let i = 0; i < optionMatches.length; i++) {
+                const optionValue = parseInt(optionMatches[i].replace(/[①②③④\s,]/g, ''));
+                if (optionValue === rounded) {
+                  correctAnswer = String.fromCharCode(65 + i);
+                  break;
+                }
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -135,7 +212,7 @@ export const extractProblem = (problem: string, type: QuestionType): ExtractedPr
   const correctAnswer = extractCorrectAnswer(problem);
   const actualType = determineQuestionType(questionText, type);
   
-  let result: ExtractedProblem = {
+  const result: ExtractedProblem = {
     questionText,
     correctAnswer,
     type: actualType,

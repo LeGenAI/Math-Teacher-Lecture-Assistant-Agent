@@ -17,6 +17,13 @@ declare global {
 
 export const openProblemInPopup = (problem: string, type: QuestionType) => {
   const { mainQuestion, correctAnswer, type: actualType, options = [] } = extractProblem(problem, type);
+  
+  console.log('Extracted problem data:', {
+    mainQuestion,
+    correctAnswer,
+    actualType,
+    options
+  });
 
   const html = generatePopupHTML({
     mainQuestion,
